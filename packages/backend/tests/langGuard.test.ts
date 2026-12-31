@@ -18,6 +18,12 @@ describe('shouldRejectEnglishVoice', () => {
     expect(shouldRejectEnglishVoice('zh', en, '这是一段比较长的中文文本用来测试')).toBe(true)
   })
 
+  test('allows non-English text with English Multilingual voices', () => {
+    expect(shouldRejectEnglishVoice('zh', 'en-US-AvaMultilingualNeural', '你好世界')).toBe(false)
+    expect(shouldRejectEnglishVoice('und', 'en-US-AndrewMultilingualNeural', '你好')).toBe(false)
+    expect(shouldRejectEnglishVoice('cmn', 'en-US-AvaMultilingualNeural', '这是一段中文测试文本')).toBe(false)
+  })
+
   test('allows short English phrases that franc mislabels', () => {
     const samples = [
       'Healthy',

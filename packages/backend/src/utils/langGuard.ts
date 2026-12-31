@@ -63,6 +63,8 @@ export function hasNonLatinScript(text: string): boolean {
  */
 export function shouldRejectEnglishVoice(lang: string, voice: string, text: string): boolean {
   if (!voice?.startsWith('en')) return false
+  // Edge multilingual voices (e.g. en-US-AvaMultilingualNeural) can synthesize non-English text natively.
+  if (/Multilingual/i.test(voice)) return false
   const trimmed = (text || '').trim()
   if (!trimmed) return false
 
