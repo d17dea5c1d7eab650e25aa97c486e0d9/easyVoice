@@ -42,14 +42,4 @@ export function friendlyDownloadLabel(file?: string, textSnippet?: string): stri
   return [voice, short].filter(Boolean).join(' · ') || '音频'
 }
 
-export function looksLikeChinese(text: string): boolean {
-  const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length
-  const latin = (text.match(/[A-Za-z]/g) || []).length
-  return cjk >= 4 && cjk >= latin
-}
 
-export function looksLikeEnglish(text: string): boolean {
-  const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length
-  const latin = (text.match(/[A-Za-z]/g) || []).length
-  return latin >= 8 && cjk === 0
-}

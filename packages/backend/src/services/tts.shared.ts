@@ -4,13 +4,12 @@
  */
 import { logger } from '../utils/logger'
 import { openai, LlmRequestError } from '../utils/openai'
-import { parseLLMJsonContent, shouldRejectEnglishVoice } from '../utils/langGuard'
+import { parseLLMJsonContent } from '../utils/langGuard'
 import { normalizeLlmCasting } from '../llm/segmentSchema'
 import { MapLimitController } from '../controllers/concurrency.controller'
 import type { SpeechUnit } from './textNormalize'
 
 export enum ErrorMessages {
-  ENG_MODEL_INVALID_TEXT = 'English model cannot process non-English text',
   API_FETCH_FAILED = 'Failed to fetch TTS parameters from API',
   INVALID_API_RESPONSE = 'Invalid API response: no TTS parameters returned',
   PARAMS_PARSE_FAILED = 'Failed to parse TTS parameters',
@@ -24,10 +23,6 @@ export interface LlmConfig {
   baseURL?: string
   apiKey?: string
   model?: string
-}
-
-export function isEnglishVoiceMismatch(lang: string, voice: string, text: string): boolean {
-  return shouldRejectEnglishVoice(lang, voice, text)
 }
 
 export const DEFAULT_VOICES: Record<string, string> = {

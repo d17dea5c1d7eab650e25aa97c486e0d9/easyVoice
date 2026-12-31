@@ -509,11 +509,7 @@ const commonErrorHandler = async (error: unknown) => {
 const handle400 = (error: AxiosError) => {
   const { errors, message } = error?.response?.data as any
   if (message) {
-    if (message === 'English model cannot process non-English text') {
-      ElMessage.error(`英文模型不支持转中文语音哦！请切换模型到中文！`)
-    } else {
-      ElMessage.error(message)
-    }
+    ElMessage.error(message)
   } else if (errors?.length) {
     ElMessage.error(errors[0].message)
   } else {

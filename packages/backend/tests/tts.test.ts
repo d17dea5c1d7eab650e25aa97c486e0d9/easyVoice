@@ -3,7 +3,6 @@
  * Heavy generateTTS integration is covered manually / via curl in round2.
  */
 import { preprocessTextForTts } from '../src/services/textNormalize'
-import { shouldRejectEnglishVoice } from '../src/utils/langGuard'
 import { assertSafeOpenaiBaseUrl } from '../src/utils/ssrf'
 
 describe('tts prerequisites', () => {
@@ -12,10 +11,6 @@ describe('tts prerequisites', () => {
     expect(out.includes('你好')).toBe(true)
     expect(out.includes('世界')).toBe(true)
     expect(out).not.toMatch(/停顿|…/)
-  })
-
-  test('English short text is allowed with en voice', () => {
-    expect(shouldRejectEnglishVoice('xho', 'en-US-JennyNeural', 'Hello world')).toBe(false)
   })
 
   test('openai base url guard blocks local targets by default, allows them on opt-in (#87)', () => {

@@ -19,7 +19,6 @@ import {
   ErrorMessages,
   fetchLLMSegment,
   formatLlmSegments,
-  isEnglishVoiceMismatch,
   LlmConfig,
   unitsToCast,
 } from './tts.shared'
@@ -45,12 +44,6 @@ export async function generateTTSStream(params: StreamParams, task: Task) {
     task.context!.segment = segment
     task.context!.lang = lang
     task.context!.voiceList = voiceList
-
-    if (!useLLM && isEnglishVoiceMismatch(lang, voice, segment.text)) {
-      res?.status(400).send({ code: 400, success: false, message: ErrorMessages.ENG_MODEL_INVALID_TEXT })
-      task.endTask?.(task.id)
-      return
-    }
 
     const cacheKey = taskManager.generateTaskId({ text, pitch, voice, rate, volume })
     const cache = !useLLM ? await audioCacheInstance.getAudio(cacheKey) : null

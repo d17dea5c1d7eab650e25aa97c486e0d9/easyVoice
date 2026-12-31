@@ -24,7 +24,6 @@ import {
   ErrorMessages,
   fetchLLMSegment,
   formatLlmSegments,
-  isEnglishVoiceMismatch,
   LlmConfig,
   publicLlmReason,
   runConcurrentTasks,
@@ -54,9 +53,6 @@ export async function generateTTS(params: TaskParams, task?: Task): Promise<TTSR
 
   const segment: Segment = { id: generateId(`${useLLM ? 'aigen-' : voice}`, spoken), text: spoken }
   const { lang, voiceList } = await getLangConfig(segment.text)
-  if (!useLLM && isEnglishVoiceMismatch(lang, voice, segment.text)) {
-    throw new Error(ErrorMessages.ENG_MODEL_INVALID_TEXT)
-  }
 
   const units = planSpeech(text)
   let cast: CastSegment[]
