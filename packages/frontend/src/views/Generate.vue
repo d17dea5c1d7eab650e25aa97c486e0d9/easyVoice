@@ -220,10 +220,6 @@
         </el-card>
       </el-col>
     </el-row>
-    <div v-if="langMismatch" class="mismatch-banner">
-      <span>{{ langMismatch }}</span>
-      <el-button size="small" type="primary" text @click="applySuggestedVoice">一键切换音色</el-button>
-    </div>
     <div class="action-area" :class="{ sticky: true }">
       <div ref="actionRow" class="action-row">
         <el-button
@@ -284,7 +280,7 @@ import { celebrate } from '@/utils/celebrate'
 import { useAudioConfigStore, type AudioConfig } from '@/stores/audioConfig'
 import { defaultVoiceList, previewTextSelect } from '@/constants/voice'
 import { buildLanguageOptions, filterLanguageOptions } from '@/constants/locales'
-import { formatTime, friendlyVoiceName, looksLikeChinese, looksLikeEnglish } from '@/utils/format'
+import { formatTime, friendlyVoiceName } from '@/utils/format'
 import DownloadList from '@/components/DownloadList.vue'
 import Notification from '@/assets/notification.mp3'
 import StreamButton from '@/components/StreamButton.vue'
@@ -392,33 +388,6 @@ const voiceDisplay = (voice: Voice) =>
 const SAMPLE_TEXT =
   '春江潮水连海平，海上明月共潮生。\n滟滟随波千万里，何处春江无月明。'
 const fillSample = () => updateConfig('inputText', SAMPLE_TEXT)
-
-const suggestedVoice = ref('')
-const langMismatch = computed(() => {
-  const text = audioConfig.inputText || ''
-  const voice = audioConfig.selectedVoice || ''
-  if (audioConfig.voiceMode !== 'preset' || !text.trim() || !voice) {
-    suggestedVoice.value = ''
-    return ''
-  }
-  if (looksLikeChinese(text) && voice.startsWith('en')) {
-    suggestedVoice.value = 'zh-CN-XiaoxiaoNeural'
-    return '检测到中文文本，当前却是英文音色。'
-  }
-  if (looksLikeEnglish(text) && voice.startsWith('zh')) {
-    suggestedVoice.value = 'en-US-JennyNeural'
-    return '检测到英文文本，当前却是中文音色。'
-  }
-  suggestedVoice.value = ''
-  return ''
-})
-const applySuggestedVoice = () => {
-  if (!suggestedVoice.value) return
-  const v = suggestedVoice.value
-  const loc = v.split('-').slice(0, 2).join('-')
-  updateConfig('selectedLanguage', loc)
-  updateConfig('selectedVoice', v)
-}
 
 /** One generation run at a time; see utils/generationRun.ts for the state machine. */
 const run = new GenerationRun()
@@ -656,23 +625,6 @@ const previewAudio = async () => {
 const handleGenerate = async () => {
   const { inputText } = audioConfig
   if (!inputText.trim() || !canGenerate.value) return
-  if (langMismatch.value) {
-    try {
-      await ElMessageBox.confirm(
-        langMismatch.value + ' 仍要继续，或先一键切换音色？',
-        '语言与音色不匹配',
-        {
-          confirmButtonText: '一键切换并继续',
-          cancelButtonText: '仍用当前音色',
-          distinguishCancelAndClose: true,
-          type: 'warning',
-        }
-      )
-      applySuggestedVoice()
-    } catch (e) {
-      if (e === 'close') return
-    }
-  }
   if (inputText.length < 200) {
     console.warn('[handleGenerate]Input text is too short, generating directly...')
     generateAudio()
@@ -1102,20 +1054,6 @@ onMounted(async () => {
 }
 .sparkles-icon { color: var(--ev-accent); opacity: 0.9; }
 .voice-mode-selector :deep(.el-radio-button.is-active .sparkles-icon) { color: inherit; opacity: 1; }
-.mismatch-banner {
-  flex-wrap: wrap;
-  margin: 16px 0 0;
-  padding: 10px 14px;
-  background: #fff8e8;
-  border: 1px solid #f0e0b2;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 14px;
-  color: #5c4b1f;
-}
 .action-area.sticky {
   margin-top: 20px;
   padding: 14px;
